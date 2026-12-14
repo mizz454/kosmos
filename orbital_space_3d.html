@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBITAL — путешествие по космосу</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--cyan:#76e7ff;--violet:#a88cff;--muted:#9ba9c9}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030511;color:#fff;font-family:Manrope,system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#15204a55 0%,transparent 55%),radial-gradient(ellipse at 80% 10%,#4a1b6b22,transparent 35%);z-index:0}
+#space{position:fixed;inset:0;z-index:1}
+canvas{display:block}
+.noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+header{position:fixed;z-index:5;top:0;left:0;right:0;padding:24px 4.5vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.logo{font:700 15px Orbitron;letter-spacing:4px;color:#fff;text-shadow:0 0 18px #76e7ff88}
+.logo span{color:var(--cyan)}
+.topnote{font:10px Orbitron;letter-spacing:2px;color:#9eaccb}
+#soundBtn{pointer-events:auto;border:1px solid #7b8dbb55;color:#dce7ff;background:#111a35a8;border-radius:30px;padding:10px 15px;font:11px Orbitron;letter-spacing:1px;backdrop-filter:blur(12px);cursor:pointer}
+#soundBtn:hover{border-color:var(--cyan);box-shadow:0 0 20px #76e7ff33}
+.hero{position:fixed;z-index:4;top:16%;left:5vw;pointer-events:none;max-width:390px}
+.eyebrow{font:10px Orbitron;letter-spacing:3px;color:var(--cyan);margin-bottom:15px}
+h1{font:700 clamp(34px,5vw,68px)/1.02 Orbitron;margin:0;letter-spacing:-2px;text-shadow:0 0 30px #7f9aff33}
+h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px #b6a4ff}
+.hero p{color:#aab6d3;font-size:13px;line-height:1.8;max-width:290px;margin-top:18px}
+.hint{font:9px Orbitron;letter-spacing:2px;color:#7483a8;margin-top:22px}
+.panel{position:fixed;z-index:5;right:4.5vw;top:23%;width:min(270px,34vw);padding:22px;border:1px solid #9db5ff33;border-radius:18px;background:linear-gradient(145deg,#111b37bb,#090d20aa);backdrop-filter:blur(18px);box-shadow:0 20px 70px #0007;transition:.35s;pointer-events:none;opacity:.96}
+.panel:before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(130deg,#76e7ff55,transparent 40%,#a88cff55);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.panel small{font:9px Orbitron;letter-spacing:2px;color:var(--cyan)}
+.panel h2{font:600 23px Orbitron;margin:10px 0 7px}
+.panel p{font-size:11px;line-height:1.7;color:#aab7d4;margin:0}
+.facts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.fact{border:1px solid #8da3d533;border-radius:8px;padding:7px 9px;font-size:9px;color:#d5e0ff;background:#a5baff0b}
+.planet-list{position:fixed;z-index:5;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:8px;max-width:92vw;overflow-x:auto;padding:10px 12px;border:1px solid #9db5ff28;border-radius:40px;background:#080e20a8;backdrop-filter:blur(18px);scrollbar-width:none}
+.planet-list::-webkit-scrollbar{display:none}
+.planet-chip{flex:0 0 auto;background:transparent;border:1px solid transparent;color:#a9b5d1;border-radius:30px;padding:9px 13px;font:9px Orbitron;letter-spacing:.7px;cursor:pointer;transition:.25s}
+.planet-chip:hover,.planet-chip.active{color:#fff;border-color:#76e7ff77;background:#76e7ff17;box-shadow:0 0 18px #76e7ff22}
+.controls{position:fixed;z-index:5;left:4.5vw;bottom:32px;display:flex;gap:8px}
+.ctrl{border:1px solid #8799c444;background:#0b1229b8;color:#cbd8f5;border-radius:12px;padding:11px 13px;font:9px Orbitron;letter-spacing:1px;cursor:pointer;backdrop-filter:blur(12px)}
+.ctrl:hover{border-color:var(--violet);color:#fff}
+#toast{position:fixed;z-index:7;left:50%;top:12%;transform:translate(-50%,-10px);opacity:0;transition:.3s;background:#101a35dd;border:1px solid #8beaff66;border-radius:30px;padding:10px 16px;font:10px Orbitron;letter-spacing:1px;color:#dffaff;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.crosshair{position:fixed;z-index:3;left:50%;top:50%;width:30px;height:30px;border:1px solid #b5caff22;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.crosshair:after,.crosshair:before{content:"";position:absolute;background:#b5caff33}
+.crosshair:after{width:44px;height:1px;left:-8px;top:14px}.crosshair:before{height:44px;width:1px;top:-8px;left:14px}
+@media(max-width:700px){header{padding:18px 18px}.topnote{display:none}.hero{top:12%;left:20px;max-width:220px}.hero p{font-size:11px;max-width:200px;margin-top:10px}.eyebrow{font-size:8px}h1{font-size:35px}.hint{font-size:8px;margin-top:12px}.panel{top:auto;bottom:100px;right:14px;width:190px;padding:14px}.panel h2{font-size:17px}.panel p{font-size:10px}.facts{margin-top:10px}.fact{font-size:8px;padding:5px 6px}.controls{left:12px;bottom:25px;gap:5px}.ctrl{padding:9px 10px;font-size:8px}.planet-list{bottom:72px;max-width:96vw;padding:6px}.planet-chip{padding:8px 10px;font-size:8px}#soundBtn{padding:8px 10px;font-size:9px}}
+</style>
+</head>
+<body>
+<div id="space"></div><div class="noise"></div><div class="crosshair"></div>
+<header><div class="logo">O<span>R</span>BITAL</div><div class="topnote">DEEP SPACE EXPLORER · 001</div><button id="soundBtn">♫ ЗВУК: ВЫКЛ</button></header>
+<section class="hero"><div class="eyebrow">WELCOME TO THE INFINITE</div><h1>ЗА ГРАНЬ<br><em>ОРБИТЫ</em></h1><p>Маленькая экспедиция по огромной Вселенной. Выбери мир, приблизься и послушай его космический голос.</p><div class="hint">↗ ПЕРЕТАСКИВАЙ · КРУТИ · ИССЛЕДУЙ</div></section>
+<aside class="panel" id="panel"><small id="kind">SOLAR SYSTEM / 01</small><h2 id="planetName">СОЛНЦЕ</h2><p id="description">Сердце нашей системы. Огромная звезда, которая освещает и согревает окружающие миры.</p><div class="facts" id="facts"><span class="fact">ЗВЕЗДА</span><span class="fact">5 500 °C</span></div></aside>
+<div class="controls"><button class="ctrl" id="reset">◎ ОБЗОР</button><button class="ctrl" id="pause">Ⅱ ПАУЗА</button><button class="ctrl" id="burst">✦ ВСПЫШКА</button></div>
+<nav class="planet-list" id="planetList"></nav><div id="toast">СИГНАЛ ПОЛУЧЕН</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const host=document.querySelector('#space');
+const scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x030511,.0045);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1200);camera.position.set(0,8,27);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.045;controls.minDistance=5;controls.maxDistance=75;controls.target.set(0,0,0);
+scene.add(new THREE.AmbientLight(0x7183b9,.65));
+const sunLight=new THREE.PointLight(0xffffff,220,500,1.4);scene.add(sunLight);
+const starGeo=new THREE.BufferGeometry(),starPos=[],starColors=[];
+for(let i=0;i<3200;i++){const r=THREE.MathUtils.randFloat(65,480),a=Math.random()*Math.PI*2,b=Math.acos(THREE.MathUtils.randFloatSpread(2));starPos.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));const c=new THREE.Color().setHSL(.52+Math.random()*.22,.25,.65+Math.random()*.35);starColors.push(c.r,c.g,c.b)}
+starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));
+const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({size:.7,vertexColors:true,transparent:true,opacity:.9,sizeAttenuation:true}));scene.add(stars);
+const dustGeo=new THREE.BufferGeometry(),dust=[];for(let i=0;i<1300;i++){const r=THREE.MathUtils.randFloat(30,100),a=Math.random()*Math.PI*2;dust.push(Math.cos(a)*r,THREE.MathUtils.randFloatSpread(35),Math.sin(a)*r)}
+dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dust,3));const dustCloud=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x79aaff,size:.18,transparent:true,opacity:.55}));scene.add(dustCloud);
+function canvasTexture(base,spots,kind='planet'){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,base[0]);g.addColorStop(.5,base[1]);g.addColorStop(1,base[2]);x.fillStyle=g;x.fillRect(0,0,1024,512);for(let i=0;i<spots;i++){let px=Math.random()*1024,py=Math.random()*512,rx=kind==='gas'?Math.random()*180+20:Math.random()*45+4,ry=kind==='gas'?Math.random()*13+2:Math.random()*28+3;x.globalAlpha=Math.random()*.28+.06;x.fillStyle=Math.random()>.5?'#ffffff':'#071329';x.beginPath();x.ellipse(px,py,rx,ry,Math.random()*2,0,Math.PI*2);x.fill()}if(kind==='gas'){for(let y=0;y<512;y+=12){x.globalAlpha=.12+Math.random()*.15;x.fillStyle=Math.random()>.5?'#fff':'#160b23';x.fillRect(0,y,1024,Math.random()*7+2)}}x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function glow(color,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,color);g.addColorStop(.25,color+'99');g.addColorStop(1,color+'00');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);return s}
+const data=[
+{name:'СОЛНЦЕ',kind:'ЗВЕЗДА / 01',desc:'Сердце нашей системы. Горячая звезда, чьё сияние проходит сквозь миллионы километров космоса.',facts:['ЗВЕЗДА','5 500 °C'],r:2.2,d:0,color:0xffb43d,glow:'#ff9c36',base:['#fff1a6','#f28a27','#8c251d'],spots:55,type:'star'},
+{name:'МЕРКУРИЙ',kind:'КАМЕНИСТАЯ ПЛАНЕТА / 02',desc:'Маленький быстрый мир с древними кратерами. Его поверхность хранит следы очень долгой истории.',facts:['КАМЕНЬ','88 ДНЕЙ'],r:.62,d:6.2,color:0x9b9b9b,base:['#b8b2a7','#6b6867','#282a32'],spots:210},
+{name:'ВЕНЕРА',kind:'КАМЕНИСТАЯ ПЛАНЕТА / 03',desc:'Золотистый мир под плотными облаками. Его атмосфера создаёт невероятно жаркую поверхность.',facts:['ОБЛАКА','465 °C'],r:1.03,d:8.5,color:0xe9a45b,base:['#f5d69a','#bd7946','#613a31'],spots:90},
+{name:'ЗЕМЛЯ',kind:'НАШ ДОМ / 04',desc:'Голубая планета океанов, облаков и жизни. Единственный известный нам мир, где есть жизнь.',facts:['ОКЕАНЫ','1 ЛУНА'],r:1.12,d:11.2,color:0x5ba9ff,base:['#5cc8d8','#1766a1','#092b59'],spots:120},
+{name:'МАРС',kind:'КАМЕНИСТАЯ ПЛАНЕТА / 05',desc:'Красная пустынная планета с гигантскими вулканами, глубокими долинами и следами древней воды.',facts:['ПУСТЫНЯ','−63 °C'],r:.82,d:14.2,color:0xff684c,base:['#f6a16c','#b94d35','#542b2b'],spots:180},
+{name:'ЮПИТЕР',kind:'ГАЗОВЫЙ ГИГАНТ / 06',desc:'Самая большая планета системы. Полосы облаков и гигантские атмосферные вихри создают её узор.',facts:['ГАЗОВЫЙ ГИГАНТ','79 ЛУН'],r:2.15,d:19,color:0xd9a77d,base:['#e9c79e','#a86c53','#573d48'],spots:100,type:'gas'},
+{name:'САТУРН',kind:'ГАЗОВЫЙ ГИГАНТ / 07',desc:'Знаменит своими широкими ледяными кольцами. Они состоят из бесчисленных частиц льда и камня.',facts:['КОЛЬЦА','146 ЛУН'],r:1.8,d:24,color:0xe6c78f,base:['#f5e1b4','#b99565','#594c4b'],spots:90,type:'gas',ring:true},
+{name:'УРАН',kind:'ЛЕДЯНОЙ ГИГАНТ / 08',desc:'Холодный голубовато-зелёный гигант. Он вращается почти на боку относительно своей орбиты.',facts:['ЛЁД','−195 °C'],r:1.35,d:29,color:0x75d9dc,base:['#b4f4ed','#55aeb9','#28546f'],spots:70,type:'gas',tilt:1.3},
+{name:'НЕПТУН',kind:'ЛЕДЯНОЙ ГИГАНТ / 09',desc:'Далёкий синий мир с очень быстрыми ветрами и глубоким холодом на краю планетной системы.',facts:['ЛЁД','−200 °C'],r:1.3,d:34,color:0x477aff,base:['#6d9cff','#2451b8','#101e5c'],spots:100,type:'gas'},
+{name:'ЛУНА',kind:'ЕСТЕСТВЕННЫЙ СПУТНИК / 10',desc:'Наш ближайший космический сосед. Лунные кратеры видны даже с Земли без телескопа.',facts:['СПУТНИК','27 ДНЕЙ'],r:.48,d:38,color:0xb6c4d7,base:['#d8dce2','#777f8b','#303846'],spots:260}
+];
+const objects=[],pickables=[];let selected=0,paused=false,burstTimer=0;
+const orbitMat=new THREE.MeshBasicMaterial({color:0x6477ac,transparent:true,opacity:.17});
+data.forEach((p,i)=>{
+ if(p.d>0){const orbit=new THREE.Mesh(new THREE.RingGeometry(p.d-.009,p.d+.009,160),orbitMat);orbit.rotation.x=Math.PI/2;scene.add(orbit)}
+ const pivot=new THREE.Group();scene.add(pivot);const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.r,64,48),new THREE.MeshStandardMaterial({map:canvasTexture(p.base,p.spots,p.type==='gas'?'gas':'planet'),roughness:p.type==='star'?.7:.88,metalness:.02,emissive:p.type==='star'?0xff5d12:0x000000,emissiveIntensity:p.type==='star'?.65:0}));mesh.position.x=p.d;mesh.rotation.z=p.tilt||0;pivot.add(mesh);
+ if(p.type==='star'){const g=glow('#ff8c35',12);g.position.x=0;scene.add(g);const g2=glow('#ffe9a0',5);scene.add(g2);const corona=new THREE.Mesh(new THREE.SphereGeometry(p.r*1.12,48,32),new THREE.MeshBasicMaterial({color:0xffa43a,transparent:true,opacity:.09,side:THREE.BackSide}));mesh.add(corona)}
+ if(p.ring){const ring=new THREE.Mesh(new THREE.RingGeometry(p.r*1.35,p.r*2.35,120),new THREE.MeshStandardMaterial({color:0xc9b58e,side:THREE.DoubleSide,transparent:true,opacity:.72,roughness:.8}));ring.rotation.x=Math.PI/2.35;mesh.add(ring);const ring2=new THREE.Mesh(new THREE.RingGeometry(p.r*1.52,p.r*1.8,120),new THREE.MeshBasicMaterial({color:0x776b66,side:THREE.DoubleSide,transparent:true,opacity:.45}));ring2.rotation.copy(ring.rotation);mesh.add(ring2)}
+ if(i===3){const cloud=new THREE.Mesh(new THREE.SphereGeometry(p.r*1.025,48,32),new THREE.MeshBasicMaterial({color:0xc5efff,transparent:true,opacity:.12,wireframe:false}));mesh.add(cloud)}
+ if(i===5){const spot=new THREE.Mesh(new THREE.SphereGeometry(.22,24,16),new THREE.MeshBasicMaterial({color:0xb94a35}));spot.position.set(p.r*.82,.28,.7);mesh.add(spot)}
+ const aura=glow('#'+p.color.toString(16).padStart(6,'0'),p.r*4.8);aura.position.x=p.d;scene.add(aura);
+ pivot.userData={mesh,p,i,speed:.12/(1+p.d*.08),aura};objects.push(pivot);pickables.push(mesh);
+});
+const asteroidGeo=new THREE.BufferGeometry(),asteroids=[];for(let i=0;i<1100;i++){let a=Math.random()*Math.PI*2,r=16.2+Math.random()*1.7;asteroids.push(Math.cos(a)*r,(Math.random()-.5)*1.2,Math.sin(a)*r)}
+asteroidGeo.setAttribute('position',new THREE.Float32BufferAttribute(asteroids,3));const asteroidField=new THREE.Points(asteroidGeo,new THREE.PointsMaterial({color:0xa7b2c8,size:.09,transparent:true,opacity:.75}));scene.add(asteroidField);
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let audioCtx=null,ambient=null,ambientGain=null,soundOn=false;
+function audio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function tone(freq,duration,wave='sine',vol=.12,slide=0){const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=wave;o.frequency.setValueAtTime(freq,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),a.currentTime+duration);g.gain.setValueAtTime(.0001,a.currentTime);g.gain.exponentialRampToValueAtTime(vol,a.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration+.03)}
+function planetSound(i){const base=[90,180,240,330,145,72,110,210,55,260][i];tone(base,.65,i===0?'sawtooth':'sine',.09,-base*.45);setTimeout(()=>tone(base*1.5,.9,'triangle',.055,base*.3),120);if(i===5||i===8)setTimeout(()=>tone(base*.5,1.1,'sine',.07,-base*.2),250);if(i===6)setTimeout(()=>tone(420,.5,'triangle',.045,-180),300)}
+function startAmbient(){const a=audio();if(ambient)return;const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),filter=a.createBiquadFilter();o.type='sine';o.frequency.value=43;o2.type='triangle';o2.frequency.value=47;filter.type='lowpass';filter.frequency.value=180;g.gain.value=.018;o.connect(filter);o2.connect(filter);filter.connect(g);g.connect(a.destination);o.start();o2.start();ambient={o,o2,g};}
+function stopAmbient(){if(ambient){ambient.gain.gain.setTargetAtTime(.0001,audioCtx.currentTime,.2);setTimeout(()=>{ambient.o.stop();ambient.o2.stop();ambient=null},800)}}
+const list=document.querySelector('#planetList');data.forEach((p,i)=>{const b=document.createElement('button');b.className='planet-chip'+(i===0?' active':'');b.textContent=p.name;b.onclick=()=>selectPlanet(i,true);list.appendChild(b)});
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1500)}
+function selectPlanet(i,play=false){selected=i;const p=data[i];document.querySelector('#kind').textContent=p.kind;document.querySelector('#planetName').textContent=p.name;document.querySelector('#description').textContent=p.desc;document.querySelector('#facts').innerHTML=p.facts.map(f=>`<span class="fact">${f}</span>`).join('');document.querySelectorAll('.planet-chip').forEach((b,j)=>b.classList.toggle('active',i===j));const obj=objects[i],world=new THREE.Vector3();obj.userData.mesh.getWorldPosition(world);const dir=new THREE.Vector3(0,1,1.8).normalize();controls.target.copy(world);camera.position.copy(world.clone().add(dir.multiplyScalar(p.r*4.7+4)));controls.update();if(play){planetSound(i);const m=obj.userData.mesh;const start=performance.now(),duration=850;const original=m.scale.x;function pop(now){const t=Math.min(1,(now-start)/duration);const s=1+Math.sin(t*Math.PI)*.38;m.scale.setScalar(original*s);if(t<1)requestAnimationFrame(pop);else m.scale.setScalar(original)}requestAnimationFrame(pop);toast('СИГНАЛ: '+p.name)}}
+renderer.domElement.addEventListener('pointerdown',e=>{pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickables,false)[0];if(hit){const i=hit.object.parent.userData.i;selectPlanet(i,true)}});
+document.querySelector('#soundBtn').onclick=()=>{soundOn=!soundOn;document.querySelector('#soundBtn').textContent=soundOn?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';if(soundOn){startAmbient();planetSound(selected)}else stopAmbient()};
+document.querySelector('#pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ ПРОДОЛЖИТЬ':'Ⅱ ПАУЗА';toast(paused?'ВРЕМЯ ЗАМЕРЛО':'ОРБИТЫ В ДВИЖЕНИИ')};
+document.querySelector('#reset').onclick=()=>{camera.position.set(0,8,27);controls.target.set(0,0,0);controls.update();selectPlanet(0,false);toast('ОБЩИЙ ВИД СИСТЕМЫ')};
+document.querySelector('#burst').onclick=()=>{burstTimer=1;const a=audio();tone(520,.18,'triangle',.08,500);setTimeout(()=>tone(880,.45,'sine',.07,-400),100);toast('КОСМИЧЕСКАЯ ВСПЫШКА!')};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=clock.getDelta(),t=clock.elapsedTime;if(!paused){objects.forEach((o,i)=>{const {mesh,p,speed}=o;if(i!==0){o.rotation.y+=dt*speed;const angle=t*speed*.55+i*.72;mesh.position.set(Math.cos(angle)*p.d,Math.sin(angle*.7)*.18,Math.sin(angle)*p.d)}else mesh.rotation.y+=dt*.08;mesh.rotation.y+=dt*(i===0?.12:.08+i*.006)});stars.rotation.y+=dt*.002;dustCloud.rotation.y-=dt*.004;asteroidField.rotation.y+=dt*.018;if(burstTimer>0){burstTimer-=dt;stars.material.size=burstTimer>.5?1.8:.7}else stars.material.size=.7}controls.update();renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+selectPlanet(0,false);
+</script>
+</body></html>
